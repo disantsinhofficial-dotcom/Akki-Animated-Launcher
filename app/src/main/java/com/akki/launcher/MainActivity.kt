@@ -9,6 +9,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.core.graphics.drawable.toBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
@@ -160,6 +163,9 @@ fun AkkiLauncher() {
                                 .padding(vertical = 10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            val appIcon = remember(app.packageName) {
+                                runCatching { pm.getApplicationIcon(app.packageName).toBitmap().asImageBitmap() }.getOrNull()
+                            }
                             Surface(
                                 shape = RoundedCornerShape(18.dp),
                                 color = Color(0xFF263653),
@@ -171,7 +177,11 @@ fun AkkiLauncher() {
                                 }
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text(app.label.take(1).uppercase(), color = Color(0xFF75F5FF), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                                    if (appIcon != null) {
+                                        Image(bitmap = appIcon, contentDescription = app.label, modifier = Modifier.fillMaxSize().padding(5.dp))
+                                    } else {
+                                        Text(app.label.take(1).uppercase(), color = Color(0xFF75F5FF), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                             Spacer(Modifier.height(5.dp))
